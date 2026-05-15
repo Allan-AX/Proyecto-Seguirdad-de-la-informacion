@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seguridad de la información - Proyecto final</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f6;
+        }
+        .font-mono {
+            font-family: 'Fira Code', monospace;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+        /* Fade animation for tabs */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Tema: Amarillo */
+        .tema-principal {
+            background: linear-gradient(135deg, #fef08a 0%, #fde047 100%);
+            color: #713f12;
+            border-left: 6px solid #eab308;
+        }
+        /* Subtema: Azul */
+        .subtema {
+            color: #1d4ed8;
+            border-bottom: 2px solid #bfdbfe;
+            padding-bottom: 4px;
+            margin-bottom: 12px;
+            display: inline-block;
+        }
+        /* Puntos Importantes: Gris */
+        .punto-importante {
+            background-color: #f1f5f9;
+            border-left: 4px solid #94a3b8;
+            color: #334155;
+        }
+
+        /* CSS Para Terminal interactiva */
+        .terminal-box {
+            background-color: #1e1e1e;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            margin-top: 1.5rem;
+        }
+        .terminal-header {
+            background-color: #333;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+        }
+        .terminal-dot {
+            height: 12px;
+            width: 12px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+        .dot-red { background-color: #ff5f56; }
+        .dot-yellow { background-color: #ffbd2e; }
+        .dot-green { background-color: #27c93f; }
+        .terminal-body {
+            padding: 16px;
+            color: #a9b7c6;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+        .cmd-prompt { color: #a6e22e; }
+        .cmd-command { color: #66d9ef; font-weight: 500; }
+        .cmd-desc { color: #888; font-style: italic; }
+    </style>
+</head>
+<body class="flex flex-col h-screen overflow-hidden text-gray-800">
+
+    <!-- Header -->
+    <header class="bg-gray-900 text-white shadow-md z-20 flex-shrink-0">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">Seguridad de la información</h1>
+                <p class="text-blue-400 font-semibold text-sm md:text-base uppercase tracking-wider">Proyecto final</p>
+            </div>
+            <button onclick="openQRModal()" class="bg-white text-gray-900 hover:bg-gray-200 px-4 py-2 rounded-lg font-bold shadow transition flex items-center gap-2">
+                <i class="fas fa-qrcode"></i> <span class="hidden sm:inline">Compartir (QR)</span>
+            </button>
+        </div>
+    </header>
+
+    <div class="flex flex-1 overflow-hidden">
+        <!-- Sidebar Navigation -->
+        <aside class="w-20 md:w-64 bg-white border-r border-gray-200 overflow-y-auto flex-shrink-0 flex flex-col shadow-inner">
+            <nav class="flex-1 px-2 py-4 space-y-2" id="nav-tabs">
+                <button onclick="switchTab('tab-3-1')" class="w-full text-left px-3 py-4 md:py-3 rounded-lg bg-blue-50 text-blue-700 font-bold transition-colors flex items-center gap-3 border-r-4 border-blue-600 shadow-sm" data-tab="tab-3-1">
+                    <div class="bg-blue-100 p-2 rounded-md"><i class="fas fa-database"></i></div>
+                    <span class="hidden md:block">3.1 Gestión de Datos</span>
+                </button>
+                <button onclick="switchTab('tab-3-2')" class="w-full text-left px-3 py-4 md:py-3 rounded-lg text-gray-600 hover:bg-gray-50 font-bold transition-colors flex items-center gap-3" data-tab="tab-3-2">
+                    <div class="bg-gray-100 p-2 rounded-md"><i class="fas fa-eraser"></i></div>
+                    <span class="hidden md:block">3.2 Borrado y Destrucción</span>
+                </button>
+                <button onclick="switchTab('tab-3-3')" class="w-full text-left px-3 py-4 md:py-3 rounded-lg text-gray-600 hover:bg-gray-50 font-bold transition-colors flex items-center gap-3" data-tab="tab-3-3">
+                    <div class="bg-gray-100 p-2 rounded-md"><i class="fas fa-shield-alt"></i></div>
+                    <span class="hidden md:block">3.3 Prevención Filtración</span>
+                </button>
+                <button onclick="switchTab('tab-3-4')" class="w-full text-left px-3 py-4 md:py-3 rounded-lg text-gray-600 hover:bg-gray-50 font-bold transition-colors flex items-center gap-3" data-tab="tab-3-4">
+                    <div class="bg-gray-100 p-2 rounded-md"><i class="fas fa-user-secret"></i></div>
+                    <span class="hidden md:block">3.4 Privacidad de Datos</span>
+                </button>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 overflow-y-auto bg-gray-50 p-4 md:p-8 relative">
+            <div class="max-w-4xl mx-auto pb-12">
+                
+                <!-- TEMA 3.1 -->
+                <div id="tab-3-1" class="tab-content active">
+                    <h2 class="text-2xl md:text-3xl font-bold p-4 rounded-xl shadow-sm mb-6 tema-principal">
+                        3.1 Seguridad en la gestión de datos
+                    </h2>
+                    
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 mb-8">
+                        <p class="text-gray-700 text-lg leading-relaxed mb-6 font-medium">
+                            La gestión de datos es el proceso integral de adquisición, almacenamiento, organización, protección y uso de los datos recopilados por una organización a lo largo de su ciclo de vida. Su objetivo principal es garantizar la exactitud, disponibilidad y accesibilidad transformándolos en un activo estratégico.
+                        </p>
+
+                        <h3 class="text-xl font-bold subtema mt-4"><i class="fas fa-layer-group mr-2"></i>Metodologías y Pilares fundamentales</h3>
+                        <p class="text-gray-600 mb-4">La gestión se basa en estándares como ISO/IEC 27001 y 27002 enfocados en:</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                            <div class="p-4 rounded-xl punto-importante shadow-sm">
+                                <span class="font-bold text-gray-800 block mb-1">Confidencialidad</span> Garantiza acceso solo a personas autorizadas.
+                            </div>
+                            <div class="p-4 rounded-xl punto-importante shadow-sm">
+                                <span class="font-bold text-gray-800 block mb-1">Integridad</span> Asegura que los datos permanezcan exactos y sin alteraciones.
+                            </div>
+                            <div class="p-4 rounded-xl punto-importante shadow-sm">
+                                <span class="font-bold text-gray-800 block mb-1">Disponibilidad</span> Garantiza accesibilidad cuando usuarios legítimos lo necesiten.
+                            </div>
+                            <div class="p-4 rounded-xl punto-importante shadow-sm">
+                                <span class="font-bold text-gray-800 block mb-1">Gobernanza y Almacenamiento</span> Políticas, estándares y arquitectura escalable.
+                            </div>
+                        </div>
+
+                        <!-- 3.1.1 -->
+                        <h3 class="text-xl font-bold subtema mt-6"><i class="fas fa-key mr-2"></i>3.1.1 POLÍTICAS DE ACCESO Y AUDITORIA</h3>
+                        <p class="text-gray-700 mb-6">Mecanismos de seguridad que permiten controlar quién puede acceder a la información, qué acciones pueden realizar y cómo se registran.</p>
+                        
+                        <div class="space-y-4 mb-6">
+                            <div class="p-4 rounded-xl punto-importante"><strong class="text-gray-900">Controles Físicos:</strong> Protegen activos tangibles mediante tarjetas, biométrica y vigilancia.</div>
+                            <div class="p-4 rounded-xl punto-importante"><strong class="text-gray-900">Controles Lógicos:</strong> Aseguran el acceso digital mediante autenticación (MFA) y gestión de identidades (IAM).</div>
+                            <div class="p-4 rounded-xl punto-importante"><strong class="text-gray-900">Controles Administrativos:</strong> Políticas de seguridad, procedimientos y formación.</div>
+                        </div>
+
+                        <h4 class="font-bold text-gray-800 mb-3 border-l-4 border-gray-400 pl-3">Ejemplos Prácticos</h4>
+                        <ul class="list-disc pl-6 space-y-2 text-gray-700 bg-gray-50 p-4 rounded-lg border border-gray-200">
+                            <li><strong>Control Basado en Roles (RBAC):</strong> Acceso según función.</li>
+                            <li><strong>MAC (Control de Acceso Obligatorio):</strong> Modelo rígido centralizado con etiquetas de seguridad.</li>
+                            <li><strong>DAC:</strong> Control total por el propietario del recurso.</li>
+                            <li><strong>Auditoría de Windows / Revisión Periódica:</strong> Registro de eventos críticos.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Comandos 3.1 -->
+                    <div class="terminal-box font-mono">
+                        <div class="terminal-header">
+                            <div class="terminal-dot dot-red"></div>
+                            <div class="terminal-dot dot-yellow"></div>
+                            <div class="terminal-dot dot-green"></div>
+                            <span class="text-xs text-gray-400 ml-4 font-sans">kali-lab - Terminal - Comandos 3.1</span>
+                        </div>
+                        <div class="terminal-body">
+                            <div><span class="cmd-prompt">User@kali-lab:~$</span> <span class="cmd-command">auditctl</span> <span class="cmd-desc"># Lista reglas de auditoría que están activos en el kernel.</span></div>
+                            <div class="mt-2"><span class="cmd-prompt">User@kali-lab:~$</span> <span class="cmd-command">last -n 10</span> <span class="cmd-desc"># Muestra los últimos 10 inicios de sesión en el sistema.</span></div>
+                            <div class="mt-2"><span class="cmd-prompt">User@kali-lab:~$</span> <span class="cmd-command">aureport</span> <span class="cmd-desc"># Genera informes de resumen de los registros de auditoría.</span></div>
+                            <div class="mt-2"><span class="cmd-prompt">User@kali-lab:~$</span> <span class="cmd-command">chmod 600 &lt;file&gt;</span> <span class="cmd-desc"># Asigna los permisos de escritura/lectura al propietario.</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TEMA 3.2 -->
+                <div id="tab-3-2" class="tab-content">
+                    <h2 class="text-2xl md:text-3xl font-bold p-4 rounded-xl shadow-sm mb-6 tema-principal">
+                        3.2 Técnicas de Borrado y Destrucción de datos
+                    </h2>
+                    
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 mb-8">
+                        <p class="text-gray-700 text-lg leading-relaxed mb-6 font-medium">
+                            Métodos diseñados para eliminar información de forma irreversible, evitando que sea recuperada por actores maliciosos o herramientas forenses.
+                        </p>
+
+                        <!-- 3.2.1 -->
+                        <h3 class="text-xl font-bold subtema mt-4"><i class="fas fa-trash-alt mr-2"></i>3.2.1 Borrado Seguro</h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4 mb-6">
+                            <div class="p-5 rounded-xl punto-importante">
+                                <h4 class="font-bold text-gray-900 mb-2 border-b border-gray-300 pb-2">Métodos de Borrado</h4>
+                                <ul class="list-square pl-4 space-y-1 text-sm">
+                                    <li><strong>Sobrescritura (Zeroing):</strong> Escribe un patrón (cero, uno o aleatorio) sobre la data.</li>
+                                    <li><strong>Secure Erase:</strong> Comando de firmware que accede a áreas ocultas.</li>
+                                    <li><strong>Crypto-Shredding:</strong> Destrucción de la clave de cifrado. Matemáticamente irrecuperable.</li>
+                                </ul>
+                            </div>
+                            <div class="p-5 rounded-xl punto-importante">
+                                <h4 class="font-bold text-gray-900 mb-2 border-b border-gray-300 pb-2">Destrucción Física</h4>
+                                <ul class="list-square pl-4 space-y-1 text-sm">
+                                    <li><strong>Desmagnetización:</strong> Campo magnético intenso (No sirve en SSD).</li>
+                                    <li><strong>Trituración:</strong> Estándar de oro, trozos < 2mm.</li>
+                                    <li><strong>Incineración / Perforación.</strong></li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="p-4 bg-gray-100 rounded-lg text-sm text-gray-700 border border-gray-200">
+                            <strong>Estándares:</strong> <em>DoD 5220.22-M</em> (3 pasadas), <em>NIST 800-88</em> (Guía actualizada según riesgo).
+                        </div>
+
+                        <!-- 3.2.2 -->
+                        <h3 class="text-xl font-bold subtema mt-8"><i class="fas fa-memory mr-2"></i>3.2.2 Remanencia de Memoria y Riesgos</h3>
+                        <p class="text-gray-700 mb-4">Representación residual de datos digitales que permanece incluso después de intentar eliminarlos.</p>
+                        
+                        <div class="space-y-3 mb-4">
+                            <div class="p-3 rounded-lg punto-importante shadow-sm border-l-4 border-red-400">
+                                <strong class="text-red-800">Data Breach:</strong> Recuperación de contraseñas o data sensible forense.
+                            </div>
+                            <div class="p-3 rounded-lg punto-importante shadow-sm border-l-4 border-red-400">
+                                <strong class="text-red-800">Ataques Canales Laterales:</strong> (Cold boot attacks) enfriar RAM para extraer claves.
+                            </div>
+                            <div class="p-3 rounded-lg punto-importante shadow-sm border-l-4 border-red-400">
+                                <strong class="text-red-800">Problemas en SSDs:</strong> Técnicas como 'wear leveling' pueden dejar datos intactos en celdas de respaldo.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Comandos 3.2 -->
+                    <div class="terminal-box font-mono">
+                        <div class="terminal-header">
+                            <div class="terminal-dot dot-red"></div>
+                            <div class="terminal-dot dot-yellow"></div>
+                            <div class="terminal-dot dot-green"></div>
+                            <span class="text-xs text-gray-400 ml-4 font-sans">kali-lab - Terminal - Comandos 3.2</span>
+                        </div>
+                        <div class="terminal-body">
+                            <div><span class="cmd-prompt">User@kali-lab:~$</span> <span class="cmd-command">shred -v -z /dev/sda</span> <span class="cmd-desc"># Sobrescribe archivos para ocultar contenido.</span></div>
+                            <div class="mt-2"><span class="cmd-prompt">User@kali-lab:~$</span> <span class="cmd-command">nwipe</span> <span class="cmd-desc"># Interfaz para el borrado seguro de discos (fork de DBAN).</span></div>
+                            <div class="mt-2"><span class="cmd-prompt">User@kali-lab:~$</span> <span class="cmd-command">blkdiscard</span> <span class="cmd-desc"># Descarta los sectores que hay en un dispositivo (útil en SSD).</span></div>
+                            <div class="mt-2"><span class="cmd-prompt">User@kali-lab:~$</span> <span class="cmd-command">scrub</span> <span class="cmd-desc"># Escribe patrones en archivos o discos para dificultar su recuperación.</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TEMA 3.3 -->
+                <div id="tab-3-3" class="tab-content">
+                    <h2 class="text-2xl md:text-3xl font-bold p-4 rounded-xl shadow-sm mb-6 tema-principal">
+                        3.3 Técnicas de prevención de filtración de datos
+                    </h2>
+                    
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 mb-8">
+                        <p class="text-gray-700 text-lg leading-relaxed mb-6 font-medium">
+                            Medidas que garantizan la confidencialidad, integridad y disponibilidad de la información, distinguiéndose la seguridad de la protección global.
+                        </p>
+
+                        <h3 class="text-xl font-bold subtema mt-4"><i class="fas fa-shield-virus mr-2"></i>Técnicas Principales</h3>
+                        
+                        <div class="flex flex-col gap-3 mt-4 mb-6">
+                            <div class="p-4 rounded-xl punto-importante flex gap-4 items-center">
+                                <i class="fas fa-lock text-2xl text-gray-500"></i>
+                                <div><strong class="text-gray-900">Cifrado de datos:</strong> Convierte la información en texto ilegible en tránsito y reposo.</div>
+                            </div>
+                            <div class="p-4 rounded-xl punto-importante flex gap-4 items-center">
+                                <i class="fas fa-id-badge text-2xl text-gray-500"></i>
+                                <div><strong class="text-gray-900">IAM (Gestión de acceso e identidad):</strong> Controla el acceso mediante MFA y roles específicos.</div>
+                            </div>
+                            <div class="p-4 rounded-xl punto-importante flex gap-4 items-center">
+                                <i class="fas fa-user-secret text-2xl text-gray-500"></i>
+                                <div><strong class="text-gray-900">Enmascaramiento y ocultación:</strong> Anonimización o seudonimización (Crucial para RGPD).</div>
+                            </div>
+                            <div class="p-4 rounded-xl punto-importante flex gap-4 items-center">
+                                <i class="fas fa-fire-alt text-2xl text-gray-500"></i>
+                                <div><strong class="text-gray-900">Firewalls y DLP:</strong> Prevención de Pérdida de Datos, evitando divulgación no autorizada.</div>
+                            </div>
+                            <div class="p-4 rounded-xl punto-importante flex gap-4 items-center">
+                                <i class="fas fa-cloud-upload-alt text-2xl text-gray-500"></i>
+                                <div><strong class="text-gray-900">Copias de seguridad:</strong> Continuidad del negocio y planes de recuperación BCDR.</div>
+                            </div>
+                        </div>
+
+                        <h3 class="text-xl font-bold subtema mt-6"><i class="fas fa-sitemap mr-2"></i>Marco de Implementación</h3>
+                        <p class="text-gray-700 bg-blue-50 p-4 border border-blue-100 rounded-lg shadow-inner">
+                            Basado en <strong>Defensa multicapa</strong> combinando controles técnicos, físicos y administrativos. La gestión organiza la información desde su creación hasta su destrucción, donde la capacitación del personal es esencial.
+                        </p>
+                    </div>
+
+                    <!-- Comandos 3.3 -->
+                    <div class="terminal-box font-mono">
+                        <div class="terminal-header">
+                            <div class="terminal-dot dot-red"></div>
+                            <div class="terminal-dot dot-yellow"></div>
+                            <div class="terminal-dot dot-green"></div>
+                            <span class="text-xs text-gray-400 ml-4 font-sans">kali-lab - Terminal - Comandos 3.3</span>
+                        </div>
+                        <div class="terminal-body">
+                            <div><span class="cmd-prompt">User@kali-lab:~$</span> <span class="cmd-command">tcpdump -A -i eth0</span> <span class="cmd-desc"># Captura los paquetes de red mostrándolos en formato ASCII.</span></div>
+                            <div class="mt-2"><span class="cmd-prompt">User@kali-lab:~$</span> <span class="cmd-command">snort -v</span> <span class="cmd-desc"># Inicia el IDS/IPS snort para monitoreo de red en modo verbose.</span></div>
+                            <div class="mt-2"><span class="cmd-prompt">User@kali-lab:~$</span> <span class="cmd-command">grep -rE "[0-9]{16}"</span> <span class="cmd-desc"># Busca patrones de 16 dígitos (como tarjetas de crédito) en archivos.</span></div>
+                            <div class="mt-2"><span class="cmd-prompt">User@kali-lab:~$</span> <span class="cmd-command">ngrep</span> <span class="cmd-desc"># Aplica a la capa de red para filtrar tráfico por contenido.</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TEMA 3.4 -->
+                <div id="tab-3-4" class="tab-content">
+                    <h2 class="text-2xl md:text-3xl font-bold p-4 rounded-xl shadow-sm mb-6 tema-principal">
+                        3.4 Privacidad de Datos
+                    </h2>
+                    
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 mb-8">
+                        <p class="text-gray-700 text-lg leading-relaxed mb-6 font-medium">
+                            Principio según el cual las personas deben tener control sobre sus datos, decidiendo cómo las organizaciones los recopilan, almacenan y utilizan conforme a normativas.
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+                            <div>
+                                <h3 class="text-xl font-bold subtema"><i class="fas fa-question-circle mr-2"></i>¿Por qué es importante?</h3>
+                                <ul class="list-disc pl-5 space-y-2 mt-3 text-gray-700">
+                                    <li>Previene estafas y acoso por delincuentes.</li>
+                                    <li>Evita la venta de datos a externos sin consentimiento (marketing no deseado).</li>
+                                    <li>Protege la libertad de expresión frente a vigilancia en estados represivos.</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold subtema"><i class="fas fa-gavel mr-2"></i>Marcos Legales</h3>
+                                <div class="mt-3 space-y-3">
+                                    <div class="p-3 rounded-xl punto-importante text-sm"><strong>RGPD:</strong> Unión Europea (otorga el control al sujeto).</div>
+                                    <div class="p-3 rounded-xl punto-importante text-sm"><strong>CCPA:</strong> California, EE.UU. (conciencia y bloqueo de venta de datos).</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h3 class="text-xl font-bold subtema mt-8"><i class="fas fa-exclamation-triangle mr-2"></i>Retos de los Usuarios</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4 mb-8">
+                            <div class="p-4 bg-gray-50 border border-gray-200 rounded-xl text-sm">
+                                <strong class="text-gray-800">Seguimiento en línea:</strong> Cookies registran actividades sin alcance claro.
+                            </div>
+                            <div class="p-4 bg-gray-50 border border-gray-200 rounded-xl text-sm">
+                                <strong class="text-gray-800">Pérdida de control:</strong> Desconocimiento de dónde y cómo se comparten los datos.
+                            </div>
+                            <div class="p-4 bg-gray-50 border border-gray-200 rounded-xl text-sm">
+                                <strong class="text-gray-800">Falta de transparencia:</strong> Políticas de privacidad densas y complejas.
+                            </div>
+                            <div class="p-4 bg-gray-50 border border-gray-200 rounded-xl text-sm">
+                                <strong class="text-gray-800">Redes sociales:</strong> Revelan más información de la planeada.
+                            </div>
+                            <div class="p-4 bg-gray-50 border border-gray-200 rounded-xl text-sm">
+                                <strong class="text-gray-800">Ciberdelincuencia:</strong> Robo de datos para fraude o mercados clandestinos.
+                            </div>
+                        </div>
+
+                        <h3 class="text-xl font-bold subtema"><i class="fas fa-microchip mr-2"></i>Tecnología importante</h3>
+                        <div class="flex flex-col gap-3 mt-4">
+                            <div class="p-4 rounded-xl punto-importante">
+                                <strong class="text-gray-900">Cifrado:</strong> Solo legibles con llave criptográfica.
+                            </div>
+                            <div class="p-4 rounded-xl punto-importante">
+                                <strong class="text-gray-900">Control de Acceso (DLP):</strong> Evita filtraciones.
+                            </div>
+                            <div class="p-4 rounded-xl punto-importante">
+                                <strong class="text-gray-900">Autenticación 2FA:</strong> Esencial para proteger cuentas contra hackers.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Comandos 3.4 -->
+                    <div class="terminal-box font-mono">
+                        <div class="terminal-header">
+                            <div class="terminal-dot dot-red"></div>
+                            <div class="terminal-dot dot-yellow"></div>
+                            <div class="terminal-dot dot-green"></div>
+                            <span class="text-xs text-gray-400 ml-4 font-sans">kali-lab - Terminal - Comandos 3.4</span>
+                        </div>
+                        <div class="terminal-body">
+                            <div><span class="cmd-prompt">User@kali-lab:~$</span> <span class="cmd-command">gpg --gen-key</span> <span class="cmd-desc"># Genera llaves para el cifrado y firmas digitales.</span></div>
+                            <div class="mt-2"><span class="cmd-prompt">User@kali-lab:~$</span> <span class="cmd-command">sha256sum &lt;file&gt;</span> <span class="cmd-desc"># Calcula el hash SHA-256 para verificar la integridad de un archivo.</span></div>
+                            <div class="mt-2"><span class="cmd-prompt">User@kali-lab:~$</span> <span class="cmd-command">openssl s_client</span> <span class="cmd-desc"># Herramienta para probar conexiones SSL/TLS en servidores.</span></div>
+                            <div class="mt-2"><span class="cmd-prompt">User@kali-lab:~$</span> <span class="cmd-command">fail2ban-client status</span> <span class="cmd-desc"># Muestra el estado de protección contra ataques de fuerza bruta.</span></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- QR Modal -->
+    <div id="qrModal" class="fixed inset-0 bg-black bg-opacity-60 z-50 hidden flex items-center justify-center backdrop-blur-sm transition-opacity">
+        <div class="bg-white p-8 rounded-2xl shadow-2xl text-center max-w-sm w-full relative">
+            <button onclick="closeQRModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-800">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+            <h3 class="text-2xl font-bold text-gray-800 mb-2">Escanea para acceder</h3>
+            <p class="text-gray-500 mb-6 text-sm">Usa la cámara de tu celular para abrir este proyecto interactivo al instante.</p>
+            
+            <div class="bg-gray-100 p-4 rounded-xl flex justify-center mb-6 border border-gray-200">
+                <!-- Se genera dinámicamente con JS de acuerdo a la URL real -->
+                <img id="qr-img" src="" alt="QR Code" class="w-48 h-48 object-contain">
+            </div>
+            
+            <button onclick="closeQRModal()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition-colors">
+                Cerrar
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Lógica para cambiar entre pestañas/temas
+        function switchTab(tabId) {
+            // Ocultar todos los contenidos
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.remove('active');
+            });
+            // Remover estilos activos del nav
+            document.querySelectorAll('#nav-tabs button').forEach(el => {
+                el.classList.remove('bg-blue-50', 'text-blue-700', 'border-r-4', 'border-blue-600', 'shadow-sm');
+                el.classList.add('text-gray-600', 'hover:bg-gray-50');
+            });
+
+            // Mostrar la pestaña seleccionada
+            document.getElementById(tabId).classList.add('active');
+            
+            // Agregar estilos activos al botón presionado
+            const activeBtn = document.querySelector(`button[data-tab="${tabId}"]`);
+            activeBtn.classList.remove('text-gray-600', 'hover:bg-gray-50');
+            activeBtn.classList.add('bg-blue-50', 'text-blue-700', 'border-r-4', 'border-blue-600', 'shadow-sm');
+        }
+
+        // Lógica del Código QR Dinámico (Usa API gratuita para generar el QR con la URL actual)
+        function openQRModal() {
+            const currentUrl = encodeURIComponent(window.location.href);
+            // Si estuviéramos en archivo local (file://), usamos un placeholder para que no marque error
+            const isLocal = window.location.protocol === 'file:';
+            const qrData = isLocal ? encodeURIComponent("https://seguridad-informacion-proyecto.com") : currentUrl;
+            
+            const qrImage = document.getElementById('qr-img');
+            qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${qrData}&color=1f2937&bgcolor=f3f4f6`;
+            
+            document.getElementById('qrModal').classList.remove('hidden');
+        }
+
+        function closeQRModal() {
+            document.getElementById('qrModal').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
